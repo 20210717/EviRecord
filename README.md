@@ -33,14 +33,14 @@
 
 ## 下载与安装
 
-- 最新版本：[Releases](https://github.com/20210717/EviRecord/releases/latest)（APK：EviRecord-v1.7.0.apk）
+- 最新版本：[Releases](https://github.com/20210717/EviRecord/releases/latest)（APK：EviRecord-v1.7.1.apk）
 - 或命令行：
 
 ```
-adb install -r EviRecord-v1.7.0.apk
+adb install -r EviRecord-v1.7.1.apk
 ```
 
-release 包使用 debug 证书签名，方便侧载；长期分发请换成自己的正式 keystore。
+v1.7.1 起使用正式 release 证书签名（见「签名」）。v1.7.0 及以前为 debug 签名，已装旧版需卸载后安装新版。
 
 ## 使用提示
 
@@ -63,7 +63,7 @@ cd EviRecord
 
 - 首次构建前在项目根目录创建 local.properties（不要提交）：sdk.dir=/path/to/Android/Sdk；或设置环境变量 ANDROID_HOME。
 - 产物：app/build/outputs/apk/release/app-release.apk。
-- 发布构建当前使用 debug 签名（见 app/build.gradle.kts 的 signingConfig）；正式发布请替换为自己的 keystore。
+- 发布构建读取项目根目录的 keystore.properties（本地文件，不提交）使用正式签名；文件不存在时回退 debug 签名。字段：storeFile、storePassword、keyAlias、keyPassword。
 
 ## 技术栈
 
@@ -80,8 +80,16 @@ cd EviRecord
 - 没有调用 ColorOS 专有 API；保留 com.android.launcher.permission.INSTALL_SHORTCUT 只为兼容部分国产桌面的快捷方式权限，原生 Android 上无副作用。
 - 不同 ROM 的差异：后台保活/自启动策略、勿扰访问授权页、launcher 如何展示额外的 activity-alias 图标（桌面或应用抽屉）、通知栏是否显示前台服务通知、来源角标等，均由系统/桌面决定。发布给其他机型前建议在 2–3 个品牌上实测。
 
+## 签名
+
+- **v1.7.1 起**：正式 release 证书，DN：CN=Qiang-XY, OU=Dev, O=Qiang-XY, L=Deyang, ST=Sichuan, C=CN；RSA 2048；证书 SHA-256：E6:67:EE:CB:D6:42:ED:9C:B2:48:D3:84:B5:9B:D4:3E:48:B7:BF:93:4F:DB:3D:58:77:8B:EF:53:5E:DC:FD:81。
+- **v1.7.0 及以前**：Android debug 证书（SHA-256：f8bd5c3c9b4a6bdfc22e3791c973e943a44e7dcd9197bf56a1ba1533d7ebb8be）。
+- 两个签名不同：装过 v1.7.0 及以前 debug 版的设备，需要先卸载旧版再安装 v1.7.1（卸载会删除应用私有录像与设置；已移到相册的录像不受影响）。
+- 密钥库与口令不提交到仓库；构建机本地使用 keystore.properties（已加入 .gitignore）。
+
 ## 版本记录
 
+- **v1.7.1**（versionCode 8）：改用正式 release 证书签名；功能同 v1.7.0。
 - **v1.7.0**（versionCode 7）：新增「显示录像图标」开关与卸载警告；activity-alias 方案收尾（仅保留一个额外录像图标）。
 - **v1.6.0**（6）：只保留一个额外录像图标（MainActivity 主入口 + ToggleAlias 预设）。
 - **v1.5.0**（5）：桌面入口改为 activity-alias；8 套预设；无来源角标。
