@@ -31,8 +31,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -151,6 +153,7 @@ private fun AppRoot(store: SettingsStore, settings: AppSettings) {
     val segmentFallback by RecorderState.segmentFallback.collectAsState()
     var screen by remember { mutableStateOf("home") }
     var pendingStart by remember { mutableStateOf(false) }
+    var showSegmentTip by remember { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         val cur = store.snapshot()
         val camOk = result[Manifest.permission.CAMERA] == true
@@ -175,6 +178,10 @@ private fun AppRoot(store: SettingsStore, settings: AppSettings) {
                 permissionLauncher.launch(need.toTypedArray())
             }
         }
+    }
+    LaunchedEffect(Unit) {
+        val prefs = ctx.applicationContext.getSharedPreferences("quickrec", Context.MODE_PRIVATE)
+        if (!prefs.getBoolean("segmentTipShown", false)) showSegmentTip = true
     }
     LaunchedEffect(message) {
         val m = message
@@ -201,6 +208,30 @@ private fun AppRoot(store: SettingsStore, settings: AppSettings) {
         }
     }
     BackHandler(enabled = screen != "home") { screen = "home" }
+    if (showSegmentTip) {
+        val prefs = ctx.applicationContext.getSharedPreferences("quickrec", Context.MODE_PRIVATE)
+        AlertDialog(
+            onDismissRequest = {
+                prefs.edit().putBoolean("segmentTipShown", true).apply()
+                showSegmentTip = false
+            },
+            title = { Text(stringResource(R.string.segment_tip_title)) },
+            text = { Text(stringResource(R.string.segment_tip_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    prefs.edit().putBoolean("segmentTipShown", true).apply()
+                    showSegmentTip = false
+                }) { Text(stringResource(R.string.segment_tip_ok)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    prefs.edit().putBoolean("segmentTipShown", true).apply()
+                    showSegmentTip = false
+                    screen = "settings"
+                }) { Text(stringResource(R.string.segment_tip_settings)) }
+            }
+        )
+    }
     GlassBackground {
         when (screen) {
             "settings" -> SettingsScreen(settings, store) { screen = "home" }

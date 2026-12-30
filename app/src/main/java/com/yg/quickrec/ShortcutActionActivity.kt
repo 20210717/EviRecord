@@ -5,7 +5,6 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.widget.Toast
 import androidx.core.content.ContextCompat
 
 class ShortcutActionActivity : Activity() {
@@ -25,15 +24,15 @@ class ShortcutActionActivity : Activity() {
             if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) missing.add(Manifest.permission.CAMERA)
             if (s.recordAudio && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) missing.add(Manifest.permission.RECORD_AUDIO)
             if (missing.isNotEmpty()) {
-                Toast.makeText(loc, loc.getString(R.string.toast_perm_shortcut), Toast.LENGTH_LONG).show()
+                RecorderState.log(loc.getString(R.string.toast_perm_shortcut))
                 try {
                     startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 } catch (_: Exception) {
                 }
             } else {
                 if (s.shortcutDnd) {
-                    val ok = DndHelper.apply(this)
-                    if (!ok) Toast.makeText(loc, loc.getString(R.string.toast_dnd_denied), Toast.LENGTH_SHORT).show()
+                    val ok = SilenceHelper.apply(this)
+                    if (!ok) RecorderState.log(loc.getString(R.string.toast_dnd_denied))
                 }
                 try {
                     ContextCompat.startForegroundService(this, Intent(this, QuickRecService::class.java).setAction(QuickRecService.ACTION_START))

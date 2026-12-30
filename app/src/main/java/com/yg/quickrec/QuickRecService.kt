@@ -139,16 +139,16 @@ class QuickRecService : Service() {
                 size = sizes.filter { it.width <= c.width && it.height <= c.height }.maxByOrNull { it.width.toLong() * it.height }
                     ?: sizes.maxByOrNull { it.width.toLong() * it.height }
                     ?: throw IllegalStateException(loc().getString(R.string.msg_no_output_size))
-                RecorderState.message.value = loc().getString(R.string.msg_res_fallback, c.width, c.height, size.width, size.height)
+                RecorderState.log(loc().getString(R.string.msg_res_fallback, c.width, c.height, size.width, size.height))
             }
             val ranges = chars.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES)?.toList().orEmpty()
             val minDur = map.getOutputMinFrameDuration(MediaRecorder::class.java, size)
             val maxFps = if (minDur > 0) (1_000_000_000L / minDur).toInt() else 30
             actualFps = if (c.fps <= maxFps && ranges.any { it.upper >= c.fps }) c.fps else 30
-            if (c.fps > actualFps) RecorderState.message.value = loc().getString(R.string.msg_fps_fallback, c.fps, actualFps)
+            if (c.fps > actualFps) RecorderState.log(loc().getString(R.string.msg_fps_fallback, c.fps, actualFps))
             aeRange = ranges.filter { it.lower <= actualFps && it.upper >= actualFps }.minByOrNull { it.upper - it.lower } ?: Range(actualFps, actualFps)
             useHevc = c.hevc && hasHevcEncoder()
-            if (c.hevc && !useHevc) RecorderState.message.value = loc().getString(R.string.msg_hevc_fallback)
+            if (c.hevc && !useHevc) RecorderState.log(loc().getString(R.string.msg_hevc_fallback))
             orientationHint = chars.get(CameraCharacteristics.SENSOR_ORIENTATION) ?: 90
             val dir = File(getExternalFilesDir(Environment.DIRECTORY_MOVIES), "QuickRec").apply { mkdirs() }
             outputDir = dir
@@ -185,7 +185,7 @@ class QuickRecService : Service() {
                     try { nextFile?.delete() } catch (_: Exception) {}
                     nextFile = null
                     RecorderState.segmentFallback.value = true
-                    RecorderState.message.value = loc().getString(R.string.msg_segment_fallback)
+                    RecorderState.log(loc().getString(R.string.msg_segment_fallback))
                 }
             }
             mr.setOnInfoListener { _, what, _ ->
@@ -243,6 +243,7 @@ class QuickRecService : Service() {
         val switched = nextFile ?: return
         currentFile = switched
         RecorderState.currentFile.value = switched.absolutePath
+        RecorderState.log(loc().getString(R.string.log_segment_switched, switched.name))
         segmentIndex += 1
         if (cfg?.segment == true) {
             val nf = File(dir, segmentName(segmentIndex + 1))
@@ -250,7 +251,7 @@ class QuickRecService : Service() {
             try {
                 recorder?.setNextOutputFile(nf)
             } catch (e: Exception) {
-                RecorderState.message.value = loc().getString(R.string.msg_segment_failed, e.message ?: "")
+                RecorderState.log(loc().getString(R.string.msg_segment_failed, e.message ?: ""))
             }
         }
     }
@@ -285,6 +286,7 @@ class QuickRecService : Service() {
                         req.set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, aeRange)
                         session.setRepeatingRequest(req.build(), null, handler)
                         RecorderState.status.value = RecStatus.RECORDING
+                        RecorderState.log(loc().getString(R.string.log_started))
                         RecorderState.currentFile.value = currentFile?.absolutePath
                         vibrate()
                         startTicker()
@@ -359,8 +361,8 @@ class QuickRecService : Service() {
         } else {
             cleanup()
         }
-        DndHelper.restore(this)
-        if (reason != null) RecorderState.message.value = reason
+        SilenceHelper.restore(this)
+        if (reason != null) RecorderState.log(reason)
         RecorderState.status.value = RecStatus.IDLE
         RecorderState.currentFile.value = null
         try {
@@ -377,9 +379,9 @@ class QuickRecService : Service() {
         storageJob?.cancel()
         cleanup()
         vibrate()
-        DndHelper.restore(this)
+        SilenceHelper.restore(this)
         RecorderState.status.value = RecStatus.ERROR
-        RecorderState.message.value = msg
+        RecorderState.log(msg)
         try {
             stopForeground(STOP_FOREGROUND_REMOVE)
         } catch (_: Exception) {
@@ -456,7 +458,7 @@ class QuickRecService : Service() {
         tickerJob?.cancel()
         storageJob?.cancel()
         cleanup()
-        DndHelper.restore(this)
+        SilenceHelper.restore(this)
         scope.cancel()
         super.onDestroy()
     }

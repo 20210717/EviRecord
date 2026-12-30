@@ -61,8 +61,8 @@
     <string name="shortcut_updated">已更新快捷方式</string>
     <string name="shortcut_pin_prompt">请在系统弹窗中确认添加到桌面</string>
     <string name="shortcut_not_supported">当前桌面不支持固定快捷方式</string>
-    <string name="shortcut_dnd">点击录像图标启动时开启勿扰模式</string>
-    <string name="shortcut_dnd_desc">停止录制时恢复开启前的勿扰状态；需要“勿扰访问”权限</string>
+    <string name="shortcut_dnd">点击录像图标启动时开启静音模式</string>
+    <string name="shortcut_dnd_desc">录制时把铃声、通知、系统音量调到 0，停止时恢复；不进入系统勿扰，不会出现勿扰图标或“证录 EviRecord 已开启勿扰”提示。部分机型可能限制音量修改或显示静音图标。</string>
     <string name="shortcut_dnd_grant">授权勿扰访问</string>
     <string name="shortcut_dnd_granted">已获得勿扰访问权限</string>
     <string name="shortcut_dnd_denied">未获得勿扰访问权限</string>
@@ -89,7 +89,7 @@
     <string name="lock_button">验证身份</string>
     <string name="lock_prompt_title">验证身份</string>
     <string name="lock_prompt_sub">解锁 %1$s</string>
-    <string name="toast_dnd_denied">未授予勿扰访问权限，录制已开始但未开启勿扰</string>
+    <string name="toast_dnd_denied">静音失败</string>
     <string name="toast_stop_idle">当前没有在录制</string>
     <string name="toast_perm_shortcut">请先在应用内授予相机/麦克风权限</string>
 
@@ -155,4 +155,14 @@
 
     <string name="toggle_icon_show">显示录像图标</string>
     <string name="toggle_icon_show_desc">关闭后隐藏额外图标，不用卸载。千万不要在桌面长按卸载录像图标——那会卸载整个应用。</string>
+
+    <string name="log_section">运行日志</string>
+    <string name="log_clear">清空</string>
+    <string name="log_empty">暂无日志</string>
+    <string name="log_started">开始录制</string>
+    <string name="log_segment_switched">分段续录：已切换到 %1$s</string>
+    <string name="segment_tip_title">关于分段续录</string>
+    <string name="segment_tip_body">分段续录取决于机型：部分机型不支持无缝分段，软件会在首次录制时自动回退为单文件长录（录制时长不受限制）。建议先录一小段测试，是否回退会记录在「设置 → 运行日志」。</string>
+    <string name="segment_tip_ok">知道了</string>
+    <string name="segment_tip_settings">去设置</string>
 </resources>

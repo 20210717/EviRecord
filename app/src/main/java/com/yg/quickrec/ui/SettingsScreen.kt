@@ -37,6 +37,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -48,6 +49,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -55,7 +57,6 @@ import androidx.compose.ui.unit.sp
 import com.yg.quickrec.AliasHelper
 import com.yg.quickrec.AppSettings
 import com.yg.quickrec.CameraCapabilities
-import com.yg.quickrec.DndHelper
 import com.yg.quickrec.QualityPreset
 import com.yg.quickrec.R
 import com.yg.quickrec.RecStatus
@@ -73,6 +74,7 @@ fun SettingsScreen(settings: AppSettings, store: SettingsStore, onBack: () -> Un
     val activity = ctx as? Activity
     val caps = remember { CameraCapabilities.load(ctx) }
     val recStatus by RecorderState.status.collectAsState()
+    val logs by RecorderState.logs.collectAsState()
     val recordingActive = recStatus == RecStatus.RECORDING || recStatus == RecStatus.STARTING || recStatus == RecStatus.STOPPING
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -236,27 +238,7 @@ fun SettingsScreen(settings: AppSettings, store: SettingsStore, onBack: () -> Un
                 }
                 Spacer(Modifier.height(6.dp))
                 SwitchRow(stringResource(R.string.shortcut_dnd), stringResource(R.string.shortcut_dnd_desc), settings.shortcutDnd) { v ->
-                    if (v && !DndHelper.isGranted(ctx)) {
-                        Toast.makeText(ctx, ctx.getString(R.string.shortcut_dnd_denied), Toast.LENGTH_LONG).show()
-                        try {
-                            ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                        } catch (_: Exception) {
-                        }
-                    } else {
-                        store.update { it.copy(shortcutDnd = v) }
-                    }
-                }
-                if (settings.shortcutDnd && !DndHelper.isGranted(ctx)) {
-                    Box(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Accent.copy(alpha = 0.16f))
-                            .clickable {
-                                try {
-                                    ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                                } catch (_: Exception) {
-                                }
-                            }.padding(vertical = 10.dp),
-                        contentAlignment = Alignment.Center
-                    ) { Text(stringResource(R.string.shortcut_dnd_grant), color = textColor, fontSize = 13.sp) }
+                    store.update { it.copy(shortcutDnd = v) }
                 }
             }
             GlassCard(Modifier.fillMaxWidth()) {
@@ -291,6 +273,19 @@ fun SettingsScreen(settings: AppSettings, store: SettingsStore, onBack: () -> Un
                 Spacer(Modifier.height(6.dp))
                 Text(stringResource(R.string.storage_desc), color = sub, fontSize = 13.sp)
                 Text(stringResource(R.string.storage_path), color = sub, fontSize = 12.sp)
+            }
+            GlassCard(Modifier.fillMaxWidth()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.log_section), color = textColor, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { RecorderState.clearLogs() }) { Text(stringResource(R.string.log_clear), fontSize = 12.sp) }
+                }
+                if (logs.isEmpty()) {
+                    Text(stringResource(R.string.log_empty), color = sub, fontSize = 12.sp)
+                } else {
+                    logs.takeLast(20).reversed().forEach { line ->
+                        Text(line, color = sub, fontSize = 11.sp, fontFamily = FontFamily.Monospace, lineHeight = 15.sp, modifier = Modifier.fillMaxWidth())
+                    }
+                }
             }
             Spacer(Modifier.height(12.dp))
         }

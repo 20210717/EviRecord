@@ -61,8 +61,8 @@
     <string name="shortcut_updated">Shortcut updated</string>
     <string name="shortcut_pin_prompt">Confirm adding it on the home screen</string>
     <string name="shortcut_not_supported">This launcher does not support pinned shortcuts</string>
-    <string name="shortcut_dnd">Turn on DND when started from the recording icon</string>
-    <string name="shortcut_dnd_desc">Restores the previous DND state when recording stops. Needs DND access permission.</string>
+    <string name="shortcut_dnd">Mute ring/notification/system volume when started from the recording icon</string>
+    <string name="shortcut_dnd_desc">Sets ring, notification and system volume to 0 while recording and restores them on stop. Does NOT use system Do Not Disturb, so no DND icon or “EviRecord turned on DND” prompt appears. Some ROMs may restrict volume changes or show a silent icon.</string>
     <string name="shortcut_dnd_grant">Grant DND access</string>
     <string name="shortcut_dnd_granted">DND access granted</string>
     <string name="shortcut_dnd_denied">DND access not granted</string>
@@ -89,7 +89,7 @@
     <string name="lock_button">Verify</string>
     <string name="lock_prompt_title">Verify identity</string>
     <string name="lock_prompt_sub">Unlock %1$s</string>
-    <string name="toast_dnd_denied">DND access not granted; recording started without DND</string>
+    <string name="toast_dnd_denied">Failed to mute</string>
     <string name="toast_stop_idle">Not recording</string>
     <string name="toast_perm_shortcut">Grant camera/microphone permission in the app first</string>
 
@@ -155,4 +155,14 @@
 
     <string name="toggle_icon_show">Show recording icon</string>
     <string name="toggle_icon_show_desc">Turn off to hide the extra icon without uninstalling. Never uninstall the icon from the launcher — it removes the whole app.</string>
+
+    <string name="log_section">Logs</string>
+    <string name="log_clear">Clear</string>
+    <string name="log_empty">No logs yet</string>
+    <string name="log_started">Recording started</string>
+    <string name="log_segment_switched">Segment switched to %1$s</string>
+    <string name="segment_tip_title">About segmented recording</string>
+    <string name="segment_tip_body">Segmented recording depends on the device: some models do not support seamless segmentation, so the app automatically falls back to a single long file (recording duration is not limited). Record a short test first; any fallback is written to Settings → Logs.</string>
+    <string name="segment_tip_ok">Got it</string>
+    <string name="segment_tip_settings">Open settings</string>
 </resources>

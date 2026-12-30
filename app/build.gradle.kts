@@ -19,8 +19,8 @@ android {
         applicationId = "com.yg.quickrec"
         minSdk = 30
         targetSdk = 34
-        versionCode = 8
-        versionName = "1.7.1"
+        versionCode = 10
+        versionName = "1.7.3"
     }
 
     signingConfigs {
